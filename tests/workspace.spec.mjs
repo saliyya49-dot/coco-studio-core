@@ -22,7 +22,7 @@ test("create projects and tasks, complete a task, and persist after reload", asy
   await page.locator(".task-check").check();
   await expect(page.locator("#statDone")).toHaveText("1");
   await page.reload();
-  await expect(page.getByText("Example project", { exact: true })).toBeVisible();
+  await expect(page.locator(".project-card strong")).toHaveText("Example project");
   await expect(page.getByText("Write a draft", { exact: true })).toBeVisible();
   await expect(page.locator(".task-check")).toBeChecked();
   await expect(page.locator("#statDone")).toHaveText("1");
