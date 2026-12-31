@@ -7,7 +7,7 @@
 (() => {
   const KEY = "coco-studio-core:language";
   const en = {
-    workspace:"WORKSPACE",overview:"Overview",privacyNote:"Your workspace stays in this browser. No sign-in, no server, no tracking.",
+    language:"Language",workspace:"WORKSPACE",overview:"Overview",privacyNote:"Your workspace stays in this browser. No sign-in, no server, no tracking.",
     breadcrumbWorkspace:"Workspace",breadcrumbOverview:"Overview",export:"↓ Export",import:"↑ Import",newProject:"New project",
     creativeSpace:"YOUR CREATIVE SPACE",headlineMain:"Make room for",headlineAccent:"great ideas.",
     intro:"Bring your projects, plans, and next steps together in one calm workspace.",
@@ -42,7 +42,7 @@
     installApp:"Install app"
   };
   const ru = {
-    workspace:"РАБОЧЕЕ ПРОСТРАНСТВО",overview:"Обзор",
+    language:"Язык",workspace:"РАБОЧЕЕ ПРОСТРАНСТВО",overview:"Обзор",
     privacyNote:"Все данные остаются в этом браузере. Без регистрации, сервера и отслеживания.",
     breadcrumbWorkspace:"Пространство",breadcrumbOverview:"Обзор",export:"↓ Экспорт",import:"↑ Импорт",newProject:"Новый проект",
     creativeSpace:"ТВОЁ ТВОРЧЕСКОЕ ПРОСТРАНСТВО",headlineMain:"Место для",headlineAccent:"больших идей.",
