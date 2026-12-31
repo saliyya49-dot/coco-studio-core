@@ -87,3 +87,58 @@ test("works on a narrow mobile viewport", async ({ page }) => {
   const pageHasHorizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
   expect(pageHasHorizontalOverflow).toBe(false);
 });
+
+test("rename a project without losing its tasks or changes after reload", async ({ page }) => {
+  await page.goto("/");
+  await createProject(page, "Original name");
+  await createTask(page, "Keep this task");
+  await page.getByRole("button", { name: "Edit Original name" }).click();
+  await expect(page.locator("#projectName")).toHaveValue("Original name");
+  await page.locator("#projectName").fill("Renamed project");
+  await page.locator("#projectDescription").fill("Updated description");
+  await page.locator("#projectColor").fill("#ccaaee");
+  await page.locator("#projectSubmitButton").click();
+  await expect(page.locator(".project-card strong")).toHaveText("Renamed project");
+  await expect(page.locator(".project-card .description")).toHaveText("Updated description");
+  await expect(page.getByText("Keep this task", { exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".project-card strong")).toHaveText("Renamed project");
+  await expect(page.locator(".task-project")).toHaveText("Renamed project");
+  await expect(page.locator(".project-card .swatch")).toHaveCSS("background-color", "rgb(204, 170, 238)");
+});
+
+test("task search is case insensitive and combines with status filters", async ({ page }) => {
+  await page.goto("/");
+  await createProject(page, "Search demo");
+  await createTask(page, "Write proposal");
+  await createTask(page, "Book venue");
+  await page.locator(".task-row").filter({ hasText: "Book venue" }).locator(".task-check").check();
+  await page.locator("#taskSearch").fill("PROPOSAL");
+  await expect(page.locator(".task-row")).toHaveCount(1);
+  await expect(page.getByText("Write proposal", { exact: true })).toBeVisible();
+  await page.locator("#taskFilter").selectOption("done");
+  await expect(page.locator(".task-row")).toHaveCount(0);
+  await expect(page.getByText("No matching tasks", { exact: true })).toBeVisible();
+  await page.locator("#taskSearch").fill("book");
+  await expect(page.getByText("Book venue", { exact: true })).toBeVisible();
+  await page.locator("#taskSearch").fill("");
+  await expect(page.locator(".task-row")).toHaveCount(1);
+});
+
+test("existing v1 workspace remains readable after update", async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("coco-studio-core:v1", JSON.stringify({
+      projects: [{ id: "p1", name: "Existing v1 project", description: "", color: "#bc9ef9" }],
+      tasks: [{ id: "t1", projectId: "p1", title: "Existing v1 task", done: true }],
+      activeProjectId: "p1"
+    }));
+  });
+  await page.goto("/");
+  await expect(page.locator("#statProjects")).toHaveText("1");
+  await expect(page.locator("#statDone")).toHaveText("1");
+  await expect(page.getByText("Existing v1 task", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Edit Existing v1 project" }).click();
+  await page.locator("#projectName").fill("Updated v1 project");
+  await page.locator("#projectSubmitButton").click();
+  await expect(page.locator(".task-project")).toHaveText("Updated v1 project");
+});
