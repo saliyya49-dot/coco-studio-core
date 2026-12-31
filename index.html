@@ -22,7 +22,7 @@
       <div class="nav-caption" data-i18n="workspace">WORKSPACE</div>
       <div class="nav-item active"><span aria-hidden="true">▦</span> <span data-i18n="overview">Overview</span></div>
       <p class="side-note" data-i18n="privacyNote">Your workspace stays in this browser. No sign-in, no server, no tracking.</p>
-      <div class="sidebar-bottom"><span class="privacy-dot"></span> Local-first workspace <small>v0.3.0</small></div>
+      <div class="sidebar-bottom"><span class="privacy-dot"></span> Local-first workspace <small>v0.4.0</small></div>
     </aside>
 
     <div class="workspace">
@@ -96,10 +96,23 @@
 
   <dialog id="taskDialog" aria-labelledby="taskDialogTitle">
     <form id="taskForm">
-      <div class="dialog-heading"><div class="eyebrow" data-i18n="nextStep">NEXT STEP</div><h2 id="taskDialogTitle" data-i18n="addTask">Add a task</h2></div>
+      <div class="dialog-heading"><div class="eyebrow" data-i18n="nextStep">NEXT STEP</div><h2 id="taskDialogTitle">Add a task</h2></div>
       <label for="taskProject" data-i18n="project">Project</label><select name="projectId" id="taskProject" required></select>
       <label for="taskTitle" data-i18n="taskTitleLabel">What needs doing?</label><input id="taskTitle" name="title" maxlength="140" required placeholder="Write the first draft" data-i18n-placeholder="taskTitlePlaceholder" />
-      <div class="dialog-actions"><button type="button" class="button button-ghost" data-close="taskDialog" data-i18n="cancel">Cancel</button><button type="submit" class="button button-primary" data-i18n="addTask">Add task</button></div>
+      <div class="task-field-grid">
+        <div><label for="taskPriority" data-i18n="priorityLabel">Priority</label>
+          <select id="taskPriority" name="priority">
+            <option value="none" data-i18n="priorityNone">No priority</option>
+            <option value="low" data-i18n="priorityLow">Low</option>
+            <option value="medium" data-i18n="priorityMedium">Medium</option>
+            <option value="high" data-i18n="priorityHigh">High</option>
+          </select>
+        </div>
+        <div><label for="taskDueDate" data-i18n="dueDateLabel">Due date</label>
+          <input id="taskDueDate" name="dueDate" type="date" aria-label="Due date" data-i18n-aria="dueDateLabel" />
+        </div>
+      </div>
+      <div class="dialog-actions"><button type="button" class="button button-ghost" data-close="taskDialog" data-i18n="cancel">Cancel</button><button type="submit" class="button button-primary" id="taskSubmitButton">Add task</button></div>
     </form>
   </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
