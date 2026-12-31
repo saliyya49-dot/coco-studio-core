@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#151525" />
+  <meta name="description" content="Coco Studio Core — a private-by-default, open-source project and task organizer." />
+  <title>Coco Studio Core — Creative workspace</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Workspace navigation">
+      <a class="brand" href="./" aria-label="Coco Studio Core home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span>coco<span class="brand-light">studio</span><small>CORE / OPEN SOURCE</small></span>
+      </a>
+      <div class="nav-caption">WORKSPACE</div>
+      <div class="nav-item active"><span aria-hidden="true">▦</span> Overview</div>
+      <p class="side-note">Your workspace stays in this browser. No sign-in, no server, no tracking.</p>
+      <div class="sidebar-bottom"><span class="privacy-dot"></span> Local-first workspace <small>v0.1.0</small></div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="breadcrumbs">Workspace <span>/</span> <b>Overview</b></div>
+        <div class="top-actions">
+          <button class="button button-ghost" id="exportBtn" type="button">↓ Export</button>
+          <label class="button button-ghost file-button">↑ Import <input id="importInput" type="file" accept="application/json,.json" hidden /></label>
+          <button class="button button-primary" id="newProjectBtn" type="button"><span aria-hidden="true">＋</span> New project</button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section class="intro">
+          <div class="eyebrow"><span class="eyebrow-dot"></span> YOUR CREATIVE SPACE</div>
+          <h1>Make room for <em>great ideas.</em></h1>
+          <p>Bring your projects, plans, and next steps together in one calm workspace.</p>
+        </section>
+
+        <section class="stats" aria-label="Workspace statistics">
+          <article class="stat"><span>PROJECTS</span><strong id="statProjects">0</strong><small>Creative spaces</small></article>
+          <article class="stat"><span>OPEN TASKS</span><strong id="statOpen">0</strong><small>Things to move forward</small></article>
+          <article class="stat"><span>COMPLETED</span><strong id="statDone">0</strong><small>Little wins add up</small></article>
+        </section>
+
+        <div class="section-top">
+          <div><div class="eyebrow">YOUR COLLECTION</div><h2>Projects <span id="projectCount" class="heading-count">0</span></h2></div>
+          <button class="text-button" id="newProjectInline" type="button">+ Create project</button>
+        </div>
+        <section id="projects" class="project-grid" aria-label="Projects" aria-live="polite"></section>
+
+        <div class="section-top task-section-top">
+          <div><div class="eyebrow">STAY ON TRACK</div><h2 id="tasksHeading">Tasks</h2></div>
+          <div class="task-tools">
+            <label class="visually-hidden" for="taskFilter">Filter tasks</label>
+            <select id="taskFilter" aria-label="Filter tasks"><option value="all">All tasks</option><option value="open">Open</option><option value="done">Completed</option></select>
+            <button class="button button-secondary" id="newTaskBtn" type="button">+ Add task</button>
+          </div>
+        </div>
+        <section class="task-panel">
+          <div id="tasks" aria-live="polite"></div>
+        </section>
+
+        <footer class="footer">Made for thoughtful makers · <a href="https://github.com/saliyya49-dot/coco-studio-core" target="_blank" rel="noopener noreferrer">View source on GitHub</a></footer>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="projectDialog" aria-labelledby="projectDialogTitle">
+    <form id="projectForm">
+      <div class="dialog-heading"><div class="eyebrow">NEW SPACE</div><h2 id="projectDialogTitle">Create a project</h2><p>Start with a name. You can add tasks next.</p></div>
+      <label for="projectName">Project name</label>
+      <input id="projectName" name="name" maxlength="80" required placeholder="e.g. Portfolio redesign" />
+      <label for="projectDescription">Description <span>(optional)</span></label>
+      <textarea id="projectDescription" name="description" maxlength="200" rows="3" placeholder="What are you working toward?"></textarea>
+      <label for="projectColor">Accent color</label><input id="projectColor" name="color" type="color" value="#bc9ef9" />
+      <div class="dialog-actions"><button type="button" class="button button-ghost" data-close="projectDialog">Cancel</button><button type="submit" class="button button-primary">Create project</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="taskDialog" aria-labelledby="taskDialogTitle">
+    <form id="taskForm">
+      <div class="dialog-heading"><div class="eyebrow">NEXT STEP</div><h2 id="taskDialogTitle">Add a task</h2></div>
+      <label for="taskProject">Project</label><select name="projectId" id="taskProject" required></select>
+      <label for="taskTitle">What needs doing?</label><input id="taskTitle" name="title" maxlength="140" required placeholder="Write the first draft" />
+      <div class="dialog-actions"><button type="button" class="button button-ghost" data-close="taskDialog">Cancel</button><button type="submit" class="button button-primary">Add task</button></div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
