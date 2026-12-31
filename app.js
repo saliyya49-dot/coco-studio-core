@@ -9,6 +9,7 @@ let state = loadState();
 let filter = "all";
 let searchTerm = "";
 let editingProjectId = null;
+let editingTaskId = null;
 let toastTimeout;
 
 function loadState() {
@@ -35,9 +36,29 @@ function validateState(value) {
     projectId: String(t.projectId ?? "").slice(0, 120),
     title: String(t.title ?? "").slice(0, 140),
     done: t.done === true,
+    priority: ["none", "low", "medium", "high"].includes(t.priority) ? t.priority : "none",
+    dueDate: safeDueDate(t.dueDate),
   })).filter((t) => t.id && t.title && ids.has(t.projectId));
   const activeProjectId = ids.has(value.activeProjectId) ? value.activeProjectId : null;
   return { projects, tasks, activeProjectId };
+}
+function safeDueDate(value) {
+  const str = typeof value === "string" ? value : "";
+  if (!/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(str)) return "";
+  const date = new Date(str + "T12:00:00");
+  return !Number.isNaN(date.getTime()) &&
+    date.getFullYear() === Number(str.slice(0, 4)) &&
+    date.getMonth() + 1 === Number(str.slice(5, 7)) &&
+    date.getDate() === Number(str.slice(8, 10)) ? str : "";
+}
+function todayLocal() {
+  const now = new Date();
+  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+}
+function formatDueDate(value) {
+  const date = new Date(value + "T12:00:00");
+  return new Intl.DateTimeFormat(window.CocoI18n.getLanguage() === "ru" ? "ru-RU" : "en-US",
+    { day: "numeric", month: "short", year: "numeric" }).format(date);
 }
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
@@ -157,6 +178,24 @@ function renderTasks() {
     text.style.flex = "1";
     text.append(element("div", "task-title" + (task.done ? " done" : ""), task.title));
     text.append(element("div", "task-project", state.projects.find((p) => p.id === task.projectId)?.name || t("project")));
+    if (task.priority !== "none" || task.dueDate) {
+      const meta = element("div", "task-meta");
+      if (task.priority !== "none") {
+        meta.append(element("span", "priority-chip priority-" + task.priority,
+          t("priority" + task.priority[0].toUpperCase() + task.priority.slice(1))));
+      }
+      if (task.dueDate) {
+        const late = !task.done && task.dueDate < todayLocal();
+        meta.append(element("span", "due-chip" + (late ? " is-overdue" : ""),
+          t(late ? "overdueLabel" : "dueLabel") + ": " + formatDueDate(task.dueDate)));
+      }
+      text.append(meta);
+    }
+    const edit = element("button", "task-edit", "✎");
+    edit.type = "button";
+    edit.setAttribute("aria-label", t("editTaskAria", { name: task.title }));
+    edit.title = t("editTask");
+    edit.addEventListener("click", () => openTaskDialog(task.id));
     const del = element("button", "task-delete", "×");
     del.type = "button";
     del.setAttribute("aria-label", t("deleteTaskAria", { name: task.title }));
@@ -164,7 +203,7 @@ function renderTasks() {
       state.tasks = state.tasks.filter((t) => t.id !== task.id);
       saveState(); render(); notify(t("taskDeleted"));
     });
-    row.append(input, text, del);
+    row.append(input, text, edit, del);
     target.append(row);
   }
 }
@@ -188,9 +227,17 @@ function refreshProjectDialogText() {
   $("#projectDialogIntro").textContent = t(editing ? "editProjectIntro" : "createProjectIntro");
   $("#projectSubmitButton").textContent = t(editing ? "saveChanges" : "createProjectSubmit");
 }
-function openTaskDialog() {
+function refreshTaskDialogText() {
+  const editing = !!state.tasks.find((task) => task.id === editingTaskId);
+  $("#taskDialogTitle").textContent = t(editing ? "editTaskTitle" : "addTask");
+  $("#taskSubmitButton").textContent = t(editing ? "saveTask" : "addTask");
+}
+function openTaskDialog(taskId = null) {
   if (!state.projects.length) { openProjectDialog(); return; }
+  const existing = state.tasks.find((task) => task.id === taskId);
+  editingTaskId = existing?.id ?? null;
   $("#taskForm").reset();
+  refreshTaskDialogText();
   const selector = $("#taskProject");
   selector.replaceChildren();
   for (const p of state.projects) {
@@ -198,13 +245,20 @@ function openTaskDialog() {
     option.value = p.id; option.textContent = p.name;
     selector.append(option);
   }
-  if (state.activeProjectId) selector.value = state.activeProjectId;
+  selector.value = existing?.projectId ?? state.activeProjectId ?? state.projects[0].id;
+  if (existing) {
+    $("#taskTitle").value = existing.title;
+    $("#taskPriority").value = existing.priority || "none";
+    $("#taskDueDate").value = existing.dueDate || "";
+  } else {
+    $("#taskPriority").value = "none";
+  }
   $("#taskDialog").showModal();
   $("#taskTitle").focus();
 }
 $("#newProjectBtn").addEventListener("click", () => openProjectDialog());
 $("#newProjectInline").addEventListener("click", () => openProjectDialog());
-$("#newTaskBtn").addEventListener("click", openTaskDialog);
+$("#newTaskBtn").addEventListener("click", () => openTaskDialog());
 document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => $("#" + button.dataset.close).close()));
 $("#projectForm").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -232,8 +286,19 @@ $("#taskForm").addEventListener("submit", (event) => {
   const title = String(form.get("title") || "").trim().slice(0, 140);
   const projectId = String(form.get("projectId") || "");
   if (!title || !state.projects.some((p) => p.id === projectId)) return;
-  state.tasks.push({ id: uid(), projectId, title, done: false });
-  saveState(); $("#taskDialog").close(); render(); notify(t("taskAdded"));
+  const priority = ["none", "low", "medium", "high"].includes(form.get("priority")) ? form.get("priority") : "none";
+  const dueDate = safeDueDate(form.get("dueDate"));
+  const existing = state.tasks.find((task) => task.id === editingTaskId);
+  if (existing) {
+    existing.projectId = projectId;
+    existing.title = title;
+    existing.priority = priority;
+    existing.dueDate = dueDate;
+  } else {
+    state.tasks.push({ id: uid(), projectId, title, done: false, priority, dueDate });
+  }
+  editingTaskId = null;
+  saveState(); $("#taskDialog").close(); render(); notify(t(existing ? "taskUpdated" : "taskAdded"));
 });
 $("#taskFilter").addEventListener("change", (event) => { filter = event.target.value; renderTasks(); });
 $("#taskSearch").addEventListener("input", (event) => {
@@ -265,6 +330,7 @@ window.CocoI18n.apply();
 $("#languageSelect").addEventListener("change", (event) => window.CocoI18n.setLanguage(event.target.value));
 window.addEventListener("coco:languagechange", () => {
   refreshProjectDialogText();
+  refreshTaskDialogText();
   render();
 });
 
