@@ -19,7 +19,7 @@
       <div class="nav-caption">WORKSPACE</div>
       <div class="nav-item active"><span aria-hidden="true">▦</span> Overview</div>
       <p class="side-note">Your workspace stays in this browser. No sign-in, no server, no tracking.</p>
-      <div class="sidebar-bottom"><span class="privacy-dot"></span> Local-first workspace <small>v0.1.0</small></div>
+      <div class="sidebar-bottom"><span class="privacy-dot"></span> Local-first workspace <small>v0.2.0</small></div>
     </aside>
 
     <div class="workspace">
@@ -54,6 +54,10 @@
         <div class="section-top task-section-top">
           <div><div class="eyebrow">STAY ON TRACK</div><h2 id="tasksHeading">Tasks</h2></div>
           <div class="task-tools">
+            <label class="task-search" for="taskSearch">
+              <span aria-hidden="true">⌕</span>
+              <input id="taskSearch" type="search" placeholder="Search tasks…" aria-label="Search tasks" autocomplete="off" />
+            </label>
             <label class="visually-hidden" for="taskFilter">Filter tasks</label>
             <select id="taskFilter" aria-label="Filter tasks"><option value="all">All tasks</option><option value="open">Open</option><option value="done">Completed</option></select>
             <button class="button button-secondary" id="newTaskBtn" type="button">+ Add task</button>
@@ -70,13 +74,13 @@
 
   <dialog id="projectDialog" aria-labelledby="projectDialogTitle">
     <form id="projectForm">
-      <div class="dialog-heading"><div class="eyebrow">NEW SPACE</div><h2 id="projectDialogTitle">Create a project</h2><p>Start with a name. You can add tasks next.</p></div>
+      <div class="dialog-heading"><div class="eyebrow">NEW SPACE</div><h2 id="projectDialogTitle">Create a project</h2><p id="projectDialogIntro">Start with a name. You can add tasks next.</p></div>
       <label for="projectName">Project name</label>
       <input id="projectName" name="name" maxlength="80" required placeholder="e.g. Portfolio redesign" />
       <label for="projectDescription">Description <span>(optional)</span></label>
       <textarea id="projectDescription" name="description" maxlength="200" rows="3" placeholder="What are you working toward?"></textarea>
       <label for="projectColor">Accent color</label><input id="projectColor" name="color" type="color" value="#bc9ef9" />
-      <div class="dialog-actions"><button type="button" class="button button-ghost" data-close="projectDialog">Cancel</button><button type="submit" class="button button-primary">Create project</button></div>
+      <div class="dialog-actions"><button type="button" class="button button-ghost" data-close="projectDialog">Cancel</button><button type="submit" class="button button-primary" id="projectSubmitButton">Create project</button></div>
     </form>
   </dialog>
 
