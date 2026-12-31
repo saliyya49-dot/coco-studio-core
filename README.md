@@ -2,11 +2,11 @@
 
 A lightweight, open-source, local-first creative project organizer.
 
-**Status:** early prototype (v0.1.0). This is a useful starting point, not yet a widely adopted or production-hardened tool.
+**Status:** early prototype (v0.2.0). This is a useful starting point, not yet a widely adopted or production-hardened tool.
 
 ## Features
-- Create and delete creative projects, each with a custom color.
-- Add and delete tasks, mark them as completed, and filter by status.
+- Create, edit and delete creative projects, each with a custom color.
+- Add and delete tasks, mark them as completed, filter by status, and search task titles.
 - Select a project to focus its task list.
 - View live counts of projects, open tasks, and completed tasks.
 - Store workspace data locally in your browser using `localStorage`.
@@ -28,7 +28,7 @@ For a local preview, clone or download the repository and open `index.html` in a
 
 ## Automated tests
 
-The repository includes browser regression tests using Playwright. They cover project/task creation, completing tasks, persistence after reload, task filters, JSON export/import, invalid backup handling, and mobile layout.
+The repository includes browser regression tests using Playwright. They cover project/task creation, completing tasks, persistence after reload, task filters, JSON export/import, invalid backup handling, and mobile layout, project editing, task search and v1 data compatibility.
 
 With Node.js installed, run:
 
@@ -42,13 +42,13 @@ See [GitHub Actions](https://github.com/saliyya49-dot/coco-studio-core/actions) 
 
 ## How to use
 1. Select **New project** and give it a name.
-2. Select **Add task** to associate tasks with projects.
+2. Select the pencil icon on a project to edit its name, description or color.\n3. Select **Add task** to associate tasks with projects.
 3. Click a project card to filter your tasks to that project; click it again to view all.
 4. Check tasks off, filter by status, and export regular backups.
 
 ## Privacy and data safety
 
-Your project/task content is saved **only in your current browser's local storage**, not in this GitHub repository. There is no sync between devices. Clearing browser/site storage can erase your data, so export a backup if it matters.
+Your project/task content is saved **only in your current browser's local storage**, not in this GitHub repository. There is no sync between devices. Upgrading to v0.2.0 retains the existing v1 storage key and projects. Clearing browser/site storage can erase your data, so export a backup if it matters.
 
 **Do not commit private personal projects, unpublished manuscripts, credentials, API keys, or confidential materials to the public repository.** Any content pushed to this repository is publicly readable.
 
@@ -62,7 +62,7 @@ This application is an independent open-source prototype. It is **not affiliated
 - [x] JSON backup and restore
 - [x] Browser regression tests (project/task basics, export/import and mobile view)
 - [ ] Full accessibility review
-- [ ] Project edit and search
+- [x] Project editing and task search
 - [ ] Keyboard-first workflow
 - [ ] Optional offline installation (PWA)
 - [ ] Internationalization
