@@ -6,6 +6,8 @@ const uid = () => (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) 
 const freshState = () => ({ projects: [], tasks: [], activeProjectId: null });
 let state = loadState();
 let filter = "all";
+let searchTerm = "";
+let editingProjectId = null;
 let toastTimeout;
 
 function loadState() {
@@ -100,6 +102,11 @@ function renderProjects() {
       state.activeProjectId = state.activeProjectId === project.id ? null : project.id;
       saveState(); render();
     });
+    const editButton = element("button", "project-edit", "✎");
+    editButton.type = "button";
+    editButton.setAttribute("aria-label", "Edit " + project.name);
+    editButton.title = "Edit project";
+    editButton.addEventListener("click", () => openProjectDialog(project.id));
     const deleteButton = element("button", "project-delete", "×");
     deleteButton.type = "button";
     deleteButton.setAttribute("aria-label", "Delete " + project.name);
@@ -112,7 +119,7 @@ function renderProjects() {
     });
     const wrapper = element("div", "project-card-wrap");
     wrapper.style.position = "relative";
-    wrapper.append(card, deleteButton);
+    wrapper.append(card, editButton, deleteButton);
     target.append(wrapper);
   }
 }
@@ -126,8 +133,13 @@ function renderTasks() {
   let tasks = state.tasks.filter((t) => !project || t.projectId === project.id);
   if (filter === "open") tasks = tasks.filter((t) => !t.done);
   if (filter === "done") tasks = tasks.filter((t) => t.done);
+  if (searchTerm) tasks = tasks.filter((t) => t.title.toLocaleLowerCase().includes(searchTerm));
   if (tasks.length === 0) {
-    target.append(emptyState("All clear", state.projects.length ? "No tasks in this view. Add a new step when you're ready." : "Create a project to start collecting tasks.", state.projects.length ? "Add a task" : "Create project", state.projects.length ? openTaskDialog : openProjectDialog));
+    if (searchTerm) {
+      target.append(emptyState("No matching tasks", "Try a different search, or clear the search box."));
+    } else {
+      target.append(emptyState("All clear", state.projects.length ? "No tasks in this view. Add a new step when you're ready." : "Create a project to start collecting tasks.", state.projects.length ? "Add a task" : "Create project", state.projects.length ? openTaskDialog : () => openProjectDialog()));
+    }
     return;
   }
   for (const task of tasks) {
@@ -156,8 +168,18 @@ function renderTasks() {
   }
 }
 function render() { renderStats(); renderProjects(); renderTasks(); }
-function openProjectDialog() {
+function openProjectDialog(projectId = null) {
+  const project = state.projects.find((p) => p.id === projectId);
+  editingProjectId = project?.id ?? null;
   $("#projectForm").reset();
+  $("#projectDialogTitle").textContent = project ? "Edit project" : "Create a project";
+  $("#projectDialogIntro").textContent = project ? "Update the details without losing your tasks." : "Start with a name. You can add tasks next.";
+  $("#projectSubmitButton").textContent = project ? "Save changes" : "Create project";
+  if (project) {
+    $("#projectName").value = project.name;
+    $("#projectDescription").value = project.description;
+    $("#projectColor").value = project.color;
+  }
   $("#projectDialog").showModal();
   $("#projectName").focus();
 }
@@ -175,8 +197,8 @@ function openTaskDialog() {
   $("#taskDialog").showModal();
   $("#taskTitle").focus();
 }
-$("#newProjectBtn").addEventListener("click", openProjectDialog);
-$("#newProjectInline").addEventListener("click", openProjectDialog);
+$("#newProjectBtn").addEventListener("click", () => openProjectDialog());
+$("#newProjectInline").addEventListener("click", () => openProjectDialog());
 $("#newTaskBtn").addEventListener("click", openTaskDialog);
 document.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => $("#" + button.dataset.close).close()));
 $("#projectForm").addEventListener("submit", (event) => {
@@ -184,10 +206,20 @@ $("#projectForm").addEventListener("submit", (event) => {
   const form = new FormData(event.currentTarget);
   const name = String(form.get("name") || "").trim().slice(0, 80);
   if (!name) return;
-  const project = { id: uid(), name, description: String(form.get("description") || "").trim().slice(0, 200), color: String(form.get("color") || "#c1a5ff") };
-  state.projects.push(project);
-  state.activeProjectId = project.id;
-  saveState(); $("#projectDialog").close(); render(); notify("Project created");
+  const description = String(form.get("description") || "").trim().slice(0, 200);
+  const color = String(form.get("color") || "#c1a5ff");
+  const existing = state.projects.find((p) => p.id === editingProjectId);
+  if (existing) {
+    existing.name = name;
+    existing.description = description;
+    existing.color = color;
+  } else {
+    const project = { id: uid(), name, description, color };
+    state.projects.push(project);
+    state.activeProjectId = project.id;
+  }
+  editingProjectId = null;
+  saveState(); $("#projectDialog").close(); render(); notify(existing ? "Project updated" : "Project created");
 });
 $("#taskForm").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -199,6 +231,10 @@ $("#taskForm").addEventListener("submit", (event) => {
   saveState(); $("#taskDialog").close(); render(); notify("Task added");
 });
 $("#taskFilter").addEventListener("change", (event) => { filter = event.target.value; renderTasks(); });
+$("#taskSearch").addEventListener("input", (event) => {
+  searchTerm = event.target.value.trim().toLocaleLowerCase();
+  renderTasks();
+});
 $("#exportBtn").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify({ ...state, format: "coco-studio-core", version: 1 }, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -215,7 +251,7 @@ $("#importInput").addEventListener("change", async (event) => {
   try {
     const imported = validateState(JSON.parse(await file.text()));
     if (!confirm("Replace this browser's current workspace with the imported data?")) return;
-    state = imported; filter = "all"; $("#taskFilter").value = "all";
+    state = imported; filter = "all"; searchTerm = ""; $("#taskFilter").value = "all"; $("#taskSearch").value = "";
     saveState(); render(); notify("Workspace imported");
   } catch { notify("That file is not a valid Coco Studio backup"); }
 });
