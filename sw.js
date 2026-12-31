@@ -1,7 +1,7 @@
 "use strict";
 
 /* Offline application shell. User project data remains in browser localStorage. */
-const CACHE_NAME = "coco-studio-core-shell-v0.3.0";
+const CACHE_NAME = "coco-studio-core-shell-v0.4.0";
 const ASSETS = [
   "./",
   "./index.html",
