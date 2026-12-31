@@ -2,6 +2,7 @@
 
 const STORAGE_KEY = "coco-studio-core:v1";
 const $ = (selector) => document.querySelector(selector);
+const t = (key, params) => window.CocoI18n.t(key, params);
 const uid = () => (globalThis.crypto?.randomUUID?.() ?? Date.now().toString(36) + Math.random().toString(36).slice(2));
 const freshState = () => ({ projects: [], tasks: [], activeProjectId: null });
 let state = loadState();
@@ -40,7 +41,7 @@ function validateState(value) {
 }
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
-  catch { notify("Could not save. Check browser storage permissions."); }
+  catch { notify(t("storageError")); }
 }
 function notify(message) {
   const toast = $("#toast");
@@ -76,7 +77,7 @@ function renderProjects() {
   const target = $("#projects");
   target.replaceChildren();
   if (state.projects.length === 0) {
-    target.append(emptyState("A blank canvas, just for you", "Create your first project and give that next big idea a home.", "Create your first project", openProjectDialog));
+    target.append(emptyState(t("noProjectsTitle"), t("noProjectsDesc"), t("createFirstProject"), () => openProjectDialog()));
     return;
   }
   for (const project of state.projects) {
@@ -85,13 +86,13 @@ function renderProjects() {
     const card = element("button", "project-card" + (state.activeProjectId === project.id ? " selected" : ""));
     card.type = "button";
     card.setAttribute("aria-pressed", String(state.activeProjectId === project.id));
-    card.setAttribute("aria-label", "View tasks for " + project.name);
+    card.setAttribute("aria-label", t("viewProject", { name: project.name }));
     const swatch = element("span", "swatch", project.name[0].toUpperCase());
     swatch.style.background = project.color;
     const title = element("strong", "", project.name);
-    const description = element("span", "description", project.description || "Your next great idea starts here.");
+    const description = element("span", "description", project.description || t("noDescription"));
     const footer = element("span", "project-footer");
-    footer.append(element("span", "", tasks.length + " task" + (tasks.length === 1 ? "" : "s")));
+    footer.append(element("span", "", window.CocoI18n.taskCount(tasks.length)));
     const progress = element("span", "progress");
     const bar = element("span");
     bar.style.width = (tasks.length ? (finished / tasks.length) * 100 : 0) + "%";
@@ -104,18 +105,18 @@ function renderProjects() {
     });
     const editButton = element("button", "project-edit", "✎");
     editButton.type = "button";
-    editButton.setAttribute("aria-label", "Edit " + project.name);
-    editButton.title = "Edit project";
+    editButton.setAttribute("aria-label", t("editProjectAria", { name: project.name }));
+    editButton.title = t("editProject");
     editButton.addEventListener("click", () => openProjectDialog(project.id));
     const deleteButton = element("button", "project-delete", "×");
     deleteButton.type = "button";
-    deleteButton.setAttribute("aria-label", "Delete " + project.name);
+    deleteButton.setAttribute("aria-label", t("deleteProjectAria", { name: project.name }));
     deleteButton.addEventListener("click", () => {
-      if (!confirm('Delete "' + project.name + '" and all its tasks? This cannot be undone.')) return;
+      if (!confirm(t("deleteProjectConfirm", { name: project.name }))) return;
       state.projects = state.projects.filter((p) => p.id !== project.id);
       state.tasks = state.tasks.filter((t) => t.projectId !== project.id);
       if (state.activeProjectId === project.id) state.activeProjectId = null;
-      saveState(); render(); notify("Project deleted");
+      saveState(); render(); notify(t("projectDeleted"));
     });
     const wrapper = element("div", "project-card-wrap");
     wrapper.style.position = "relative";
@@ -125,9 +126,9 @@ function renderProjects() {
 }
 function renderTasks() {
   const project = state.projects.find((p) => p.id === state.activeProjectId);
-  $("#tasksHeading").textContent = project ? project.name + " · Tasks" : "Tasks";
+  $("#tasksHeading").textContent = project ? project.name + " · " + t("tasksTitle") : t("tasksTitle");
   $("#newTaskBtn").disabled = state.projects.length === 0;
-  $("#newTaskBtn").title = state.projects.length ? "Add a task" : "Create a project first";
+  $("#newTaskBtn").title = state.projects.length ? t("addTask") : t("createFirstTip");
   const target = $("#tasks");
   target.replaceChildren();
   let tasks = state.tasks.filter((t) => !project || t.projectId === project.id);
@@ -136,9 +137,9 @@ function renderTasks() {
   if (searchTerm) tasks = tasks.filter((t) => t.title.toLocaleLowerCase().includes(searchTerm));
   if (tasks.length === 0) {
     if (searchTerm) {
-      target.append(emptyState("No matching tasks", "Try a different search, or clear the search box."));
+      target.append(emptyState(t("taskSearchEmptyTitle"), t("taskSearchEmptyDesc")));
     } else {
-      target.append(emptyState("All clear", state.projects.length ? "No tasks in this view. Add a new step when you're ready." : "Create a project to start collecting tasks.", state.projects.length ? "Add a task" : "Create project", state.projects.length ? openTaskDialog : () => openProjectDialog()));
+      target.append(emptyState(t("taskEmptyTitle"), state.projects.length ? t("taskEmptyDesc") : t("taskEmptyNoProjects"), state.projects.length ? t("addTask") : t("taskEmptyCreateProject"), state.projects.length ? openTaskDialog : () => openProjectDialog()));
     }
     return;
   }
@@ -147,7 +148,7 @@ function renderTasks() {
     const input = element("input", "task-check");
     input.type = "checkbox";
     input.checked = task.done;
-    input.setAttribute("aria-label", "Mark " + task.title + " as " + (task.done ? "open" : "completed"));
+    input.setAttribute("aria-label", t("taskMark", { name: task.title, status: t(task.done ? "statusOpen" : "statusCompleted") }));
     input.addEventListener("change", () => {
       task.done = input.checked;
       saveState(); render();
@@ -155,13 +156,13 @@ function renderTasks() {
     const text = element("div");
     text.style.flex = "1";
     text.append(element("div", "task-title" + (task.done ? " done" : ""), task.title));
-    text.append(element("div", "task-project", state.projects.find((p) => p.id === task.projectId)?.name || "Project"));
+    text.append(element("div", "task-project", state.projects.find((p) => p.id === task.projectId)?.name || t("project")));
     const del = element("button", "task-delete", "×");
     del.type = "button";
-    del.setAttribute("aria-label", "Delete task " + task.title);
+    del.setAttribute("aria-label", t("deleteTaskAria", { name: task.title }));
     del.addEventListener("click", () => {
       state.tasks = state.tasks.filter((t) => t.id !== task.id);
-      saveState(); render(); notify("Task deleted");
+      saveState(); render(); notify(t("taskDeleted"));
     });
     row.append(input, text, del);
     target.append(row);
@@ -172,9 +173,7 @@ function openProjectDialog(projectId = null) {
   const project = state.projects.find((p) => p.id === projectId);
   editingProjectId = project?.id ?? null;
   $("#projectForm").reset();
-  $("#projectDialogTitle").textContent = project ? "Edit project" : "Create a project";
-  $("#projectDialogIntro").textContent = project ? "Update the details without losing your tasks." : "Start with a name. You can add tasks next.";
-  $("#projectSubmitButton").textContent = project ? "Save changes" : "Create project";
+  refreshProjectDialogText();
   if (project) {
     $("#projectName").value = project.name;
     $("#projectDescription").value = project.description;
@@ -182,6 +181,12 @@ function openProjectDialog(projectId = null) {
   }
   $("#projectDialog").showModal();
   $("#projectName").focus();
+}
+function refreshProjectDialogText() {
+  const editing = !!state.projects.find((p) => p.id === editingProjectId);
+  $("#projectDialogTitle").textContent = t(editing ? "editProject" : "createProject");
+  $("#projectDialogIntro").textContent = t(editing ? "editProjectIntro" : "createProjectIntro");
+  $("#projectSubmitButton").textContent = t(editing ? "saveChanges" : "createProjectSubmit");
 }
 function openTaskDialog() {
   if (!state.projects.length) { openProjectDialog(); return; }
@@ -219,7 +224,7 @@ $("#projectForm").addEventListener("submit", (event) => {
     state.activeProjectId = project.id;
   }
   editingProjectId = null;
-  saveState(); $("#projectDialog").close(); render(); notify(existing ? "Project updated" : "Project created");
+  saveState(); $("#projectDialog").close(); render(); notify(t(existing ? "projectUpdated" : "projectCreated"));
 });
 $("#taskForm").addEventListener("submit", (event) => {
   event.preventDefault();
@@ -228,7 +233,7 @@ $("#taskForm").addEventListener("submit", (event) => {
   const projectId = String(form.get("projectId") || "");
   if (!title || !state.projects.some((p) => p.id === projectId)) return;
   state.tasks.push({ id: uid(), projectId, title, done: false });
-  saveState(); $("#taskDialog").close(); render(); notify("Task added");
+  saveState(); $("#taskDialog").close(); render(); notify(t("taskAdded"));
 });
 $("#taskFilter").addEventListener("change", (event) => { filter = event.target.value; renderTasks(); });
 $("#taskSearch").addEventListener("input", (event) => {
@@ -241,18 +246,47 @@ $("#exportBtn").addEventListener("click", () => {
   const link = document.createElement("a");
   link.href = url; link.download = "coco-studio-backup.json"; link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
-  notify("Workspace exported");
+  notify(t("workspaceExported"));
 });
 $("#importInput").addEventListener("change", async (event) => {
   const file = event.target.files?.[0];
   event.target.value = "";
   if (!file) return;
-  if (file.size > 1024 * 1024) { notify("File is too large (1 MB maximum)"); return; }
+  if (file.size > 1024 * 1024) { notify(t("importTooLarge")); return; }
   try {
     const imported = validateState(JSON.parse(await file.text()));
-    if (!confirm("Replace this browser's current workspace with the imported data?")) return;
+    if (!confirm(t("importConfirm"))) return;
     state = imported; filter = "all"; searchTerm = ""; $("#taskFilter").value = "all"; $("#taskSearch").value = "";
-    saveState(); render(); notify("Workspace imported");
-  } catch { notify("That file is not a valid Coco Studio backup"); }
+    saveState(); render(); notify(t("workspaceImported"));
+  } catch { notify(t("importInvalid")); }
 });
+// Apply the selected interface language without changing saved project/task values.
+window.CocoI18n.apply();
+$("#languageSelect").addEventListener("change", (event) => window.CocoI18n.setLanguage(event.target.value));
+window.addEventListener("coco:languagechange", () => {
+  refreshProjectDialogText();
+  render();
+});
+
+// The install button only appears where the browser offers an installation prompt.
+// Browser-menu installation remains available on other supported devices.
+let installPrompt = null;
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event;
+  $("#installBtn").hidden = false;
+});
+$("#installBtn").addEventListener("click", async () => {
+  if (!installPrompt) return;
+  const prompt = installPrompt;
+  installPrompt = null;
+  $("#installBtn").hidden = true;
+  await prompt.prompt();
+});
+window.addEventListener("appinstalled", () => { installPrompt = null; $("#installBtn").hidden = true; });
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch((error) => console.warn("Offline support unavailable:", error));
+  });
+}
 render();
