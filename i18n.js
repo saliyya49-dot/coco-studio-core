@@ -39,7 +39,10 @@
     importConfirm:"Replace this browser's current workspace with the imported data?",
     workspaceImported:"Workspace imported",importInvalid:"That file is not a valid Coco Studio backup",
     taskSingular:"task",taskPlural:"tasks",
-    installApp:"Install app"
+    installApp:"Install app",
+    priorityLabel:"Priority",priorityNone:"No priority",priorityLow:"Low",priorityMedium:"Medium",priorityHigh:"High",
+    dueDateLabel:"Due date",dueLabel:"Due",overdueLabel:"Overdue",
+    editTask:"Edit task",editTaskAria:"Edit task {{name}}",editTaskTitle:"Edit task",saveTask:"Save changes",taskUpdated:"Task updated"
   };
   const ru = {
     language:"Язык",workspace:"РАБОЧЕЕ ПРОСТРАНСТВО",overview:"Обзор",
@@ -76,7 +79,10 @@
     importConfirm:"Заменить текущие проекты и задачи данными из файла?",
     workspaceImported:"Данные восстановлены",importInvalid:"Это не резервная копия Coco Studio",
     taskSingular:"задача",taskPlural:"задач",
-    installApp:"Установить"
+    installApp:"Установить",
+    priorityLabel:"Приоритет",priorityNone:"Без приоритета",priorityLow:"Низкий",priorityMedium:"Средний",priorityHigh:"Высокий",
+    dueDateLabel:"Срок выполнения",dueLabel:"Срок",overdueLabel:"Просрочено",
+    editTask:"Редактировать задачу",editTaskAria:"Изменить задачу {{name}}",editTaskTitle:"Редактировать задачу",saveTask:"Сохранить",taskUpdated:"Задача обновлена"
   };
   const strings = { en, ru };
   function readSavedLanguage() {
