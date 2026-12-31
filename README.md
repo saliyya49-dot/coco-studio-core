@@ -16,7 +16,7 @@ A lightweight, open-source, local-first creative project organizer.
 
 ## Try it
 
-Open **[Coco Studio Core](https://saliyya49-dot.github.io/coco-studio-core/)** once GitHub Pages has been enabled.
+Open the live site: **[Coco Studio Core](https://saliyya49-dot.github.io/coco-studio-core/)**.
 
 To enable it:
 1. Open repository **Settings → Pages**.
@@ -25,6 +25,20 @@ To enable it:
 4. Once deployment succeeds, open the link above.
 
 For a local preview, clone or download the repository and open `index.html` in a modern browser. No build tools are needed.
+
+## Automated tests
+
+The repository includes browser regression tests using Playwright. They cover project/task creation, completing tasks, persistence after reload, task filters, JSON export/import, invalid backup handling, and mobile layout.
+
+With Node.js installed, run:
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+See [GitHub Actions](https://github.com/saliyya49-dot/coco-studio-core/actions) for automated test runs. Passing tests provide useful regression coverage but do not guarantee a bug-free product.
 
 ## How to use
 1. Select **New project** and give it a name.
@@ -46,7 +60,8 @@ This application is an independent open-source prototype. It is **not affiliated
 - [x] Mobile-responsive interface
 - [x] Local-first storage
 - [x] JSON backup and restore
-- [ ] Automated tests and accessibility review
+- [x] Browser regression tests (project/task basics, export/import and mobile view)
+- [ ] Full accessibility review
 - [ ] Project edit and search
 - [ ] Keyboard-first workflow
 - [ ] Optional offline installation (PWA)
