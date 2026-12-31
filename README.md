@@ -2,11 +2,11 @@
 
 A lightweight, open-source, local-first creative project organizer.
 
-**Status:** early prototype (v0.3.0). This is a useful starting point, not yet a widely adopted or production-hardened tool.
+**Status:** early prototype (v0.4.0). This is a useful starting point, not yet a widely adopted or production-hardened tool.
 
 ## Features
 - Create, edit and delete creative projects, each with a custom color.
-- Add and delete tasks, mark them as completed, filter by status, and search task titles.
+- Add, edit and delete tasks, mark them as completed, assign optional priorities and due dates, filter by status, and search task titles.
 - Select a project to focus its task list.
 - View live counts of projects, open tasks, and completed tasks.
 - Store workspace data locally in your browser using `localStorage`.
@@ -39,7 +39,7 @@ Use the **EN / RU** selector in the top navigation. The language preference is s
 
 ## Automated tests
 
-The repository includes browser regression tests using Playwright. They cover project/task creation, completing tasks, persistence after reload, task filters, JSON export/import, invalid backup handling, and mobile layout, project editing, task search, v1 data compatibility, localization, manifest metadata and offline reload.
+The repository includes browser regression tests using Playwright. They cover project/task creation, completing tasks, persistence after reload, task filters, JSON export/import, invalid backup handling, and mobile layout, project editing, task search, v1 data compatibility, localization, manifest metadata, offline reload and task metadata.
 
 With Node.js installed, run:
 
@@ -54,13 +54,14 @@ See [GitHub Actions](https://github.com/saliyya49-dot/coco-studio-core/actions) 
 ## How to use
 1. Select **New project** and give it a name.
 2. Select the pencil icon on a project to edit its name, description or color.
-3. Select **Add task** to associate tasks with projects.
+3. Select **Add task** to associate tasks with projects, and optionally set a priority and due date.
 4. Click a project card to filter your tasks to that project; click it again to view all.
-5. Check tasks off, filter by status, search by task title, and export regular backups.
+5. Edit a task with its pencil button, including its project, name, priority, or due date.
+6. Check tasks off, filter by status, search by task title, and export regular backups.
 
 ## Privacy and data safety
 
-Your project/task content is saved **only in your current browser's local storage**, not in this GitHub repository. There is no sync between devices. Upgrading to v0.3.0 retains the existing v1 storage key and projects. Clearing browser/site storage can erase your data, so export a backup if it matters.
+Your project/task content is saved **only in your current browser's local storage**, not in this GitHub repository. There is no sync between devices. Upgrading to v0.4.0 retains the existing v1 storage key, project IDs and task IDs. Existing tasks without priority or due date remain intact. Clearing browser/site storage can erase your data, so export a backup if it matters.
 
 **Do not commit private personal projects, unpublished manuscripts, credentials, API keys, or confidential materials to the public repository.** Any content pushed to this repository is publicly readable.
 
@@ -74,14 +75,16 @@ This application is an independent open-source prototype. It is **not affiliated
 - [x] JSON backup and restore
 - [x] Browser regression tests (project/task basics, export/import and mobile view)
 - [ ] Full accessibility review
+- [ ] Invite early contributors and document real user feedback
 - [x] Project editing and task search
+- [x] Task editing, optional priority and due date, overdue highlighting
 - [ ] Keyboard-first workflow
 - [x] Offline-capable app shell and install manifest (PWA)
 - [x] Russian and English interface
 
 ## Contributing
 
-Issues and pull requests are welcome. Please describe expected behavior and reproduction steps for bugs. Keep contributions generic and avoid including private creative content.
+Issues and pull requests are welcome. See [CONTRIBUTING.md](./CONTRIBUTING.md) for setup, tests, and reporting guidelines. See [CHANGELOG.md](./CHANGELOG.md) for documented development milestones. Keep contributions generic and avoid including private creative content.
 
 ## License
 
