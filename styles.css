@@ -17,3 +17,14 @@
   .task-tools .button{min-height:44px}
   .project-delete,.project-edit{min-width:39px;min-height:39px}
 }
+
+/* v0.3: English / Russian selection and PWA install affordance */
+.top-actions [hidden]{display:none!important}
+.language-choice{display:inline-flex;align-items:center}
+.language-choice select{min-height:42px;border:1px solid #4d405d;background:var(--surface);color:var(--accent);font-size:12px;font-weight:800;letter-spacing:1px;padding:9px 8px}
+@media(max-width:560px){
+  .top-actions{gap:7px;flex-wrap:wrap;justify-content:space-between}
+  .language-choice{flex:0 0 auto}
+  .top-actions .button{min-height:42px}
+  #installBtn:not([hidden]){flex:1 1 100%}
+}
